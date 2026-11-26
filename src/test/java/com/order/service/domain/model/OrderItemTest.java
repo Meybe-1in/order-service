@@ -2,6 +2,9 @@ package com.order.service.domain.model;
 
 import com.order.service.domain.exception.InvalidOrderException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
@@ -13,7 +16,7 @@ public class OrderItemTest {
     public static final Money PRICE = new Money(new BigDecimal("15.00"), USD);
 
     @Test
-    void shouldCreateOrderItemWithValidData(){
+    void shouldCreateOrderItemWithValidData() {
 
         OrderItem item = new OrderItem(
                 "PROD-001",
@@ -27,47 +30,36 @@ public class OrderItemTest {
         assertThat(item.quantity()).isEqualTo(2);
         assertThat(item.unitPrice()).isEqualTo(PRICE);
     }
-
-    @Test
-    void shouldRejectZeroQuantity(){
-
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, -100})
+    void shouldRejectInvalidQuantity(int invalidQuantity) {
         assertThatThrownBy(() ->
-                new OrderItem("PROD-001", "Keyboard", 0, PRICE))
+                new OrderItem("PROD-001", "Keyboard", invalidQuantity, PRICE))
                 .isInstanceOf(InvalidOrderException.class);
     }
 
-    @Test
-    void shouldRejectNegativeQuantity(){
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void shouldRejectInvalidProductId(String invalidId) {
         assertThatThrownBy(() ->
-                new OrderItem("PROD-001", "keyboard", -1, PRICE))
+                new OrderItem(invalidId, "Keyboard", 2, PRICE))
                 .isInstanceOf(InvalidOrderException.class);
     }
 
-    @Test
-    void shouldRejectEmptyProductId() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void shouldRejectInvalidProductName(String invalidName) {
         assertThatThrownBy(() ->
-                new OrderItem("", "keyboard", 2, PRICE))
-                .isInstanceOf(InvalidOrderException.class);
-    }
-
-    @Test
-    void shouldRejectBlankProductId() {
-        assertThatThrownBy(() ->
-                new OrderItem("    ", "keyboard", 2, PRICE))
-                .isInstanceOf(InvalidOrderException.class);
-    }
-
-    @Test
-    void shouldRejectEmptyProductName() {
-        assertThatThrownBy(() ->
-                new OrderItem("PROD-001", "", 2, PRICE))
+                new OrderItem("PROD-001", invalidName, 2, PRICE))
                 .isInstanceOf(InvalidOrderException.class);
     }
 
     @Test
     void shouldRejectNullUnitPrice() {
         assertThatThrownBy(() ->
-                new OrderItem("PROD-001", "keyboard", -1, null))
+                new OrderItem("PROD-001", "keyboard", 2, null))
                 .isInstanceOf(InvalidOrderException.class);
     }
 
@@ -80,9 +72,8 @@ public class OrderItemTest {
                 PRICE
         );
 
-        assertThat(item.lineTotal().amount())
-                .isEqualByComparingTo("45.00");
+        assertThat(item.lineTotal()).isEqualTo(new Money(new BigDecimal("45.00"), USD));
 
     }
 
-    }
+}
