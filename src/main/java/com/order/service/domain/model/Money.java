@@ -14,7 +14,7 @@ import java.util.Objects;
 public record Money(BigDecimal amount, Currency currency) {
 
     public Money{
-        Objects.requireNonNull(amount, "El monto no puedde ser nulo");
+        Objects.requireNonNull(amount, "El monto no puede ser nulo");
         Objects.requireNonNull(currency, "La moneda no puede ser nula");
 
         amount = amount.setScale(2, RoundingMode.HALF_UP);
@@ -27,7 +27,7 @@ public record Money(BigDecimal amount, Currency currency) {
     }
 
     /**
-     * crea una cantidad de dinero igual a cero
+     * Crea una cantidad de dinero igual a cero
      */
     public static Money zero(Currency currency){
         return new Money(BigDecimal.ZERO, currency);
