@@ -11,8 +11,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MoneyTest {
 
-    private static final Currency USD = Currency.getInstance("USD");
-    private static final Currency EUR = Currency.getInstance("EUR");
+    public static final Currency USD = Currency.getInstance("USD");
+    public static final Currency EUR = Currency.getInstance("EUR");
 
     @Test
     void shouldCreateMoneyWithValidAmount() {
