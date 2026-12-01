@@ -1,7 +1,4 @@
-package com.order.service.domain.discount;
-
-import com.order.service.domain.model.Money;
-import com.order.service.domain.model.OrderItem;
+package com.order.service.domain.model;
 
 import java.util.List;
 

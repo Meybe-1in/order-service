@@ -1,4 +1,4 @@
-package com.order.service.domain.discount;
+package com.order.service.domain.pricing;
 
 import com.order.service.domain.model.Money;
 import com.order.service.domain.model.OrderItem;
