@@ -368,6 +368,6 @@ Las dependencias para algunas de estas funcionalidades ya están configuradas, p
 
 La primera fase está enfocada en construir el servicio de gestión de pedidos, establecer las reglas de negocio y preparar la infraestructura necesaria para incorporar persistencia y una API REST.
 
-No forman parte del alcance actual funcionalidades como Kafka, Outbox, autenticación, despliegue en la nube o integración de herramientas de inteligencia artificial.
+No forman parte del alcance actual funcionalidades como Kafka, Outbox, autenticación, despliegue en la nube o funcionalidades de inteligencia artificial dentro del servicio.
 
 **Importante:** El agente QA solo debe modificar archivos dentro de `src/test`. No debe modificar código de producción, agregar dependencias ni realizar operaciones Git.
