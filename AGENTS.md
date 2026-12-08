@@ -1,30 +1,46 @@
-﻿# AGENTS.md
+﻿
+# AGENTS.md
 
-## 1. Contexto del proyecto
+# 1. Contexto del proyecto
 
 Orders Service es una API REST desarrollada con Java 21 y Spring Boot 4.1.2.
-Utiliza PostgreSQL, Spring Data JPA, Flyway, Maven y Docker Compose.
+
+## Tecnologías
+
+- Java 21.
+- Spring Boot 4.1.2.
+- PostgreSQL.
+- Spring Data JPA.
+- Flyway.
+- Maven.
+- Docker Compose.
+- JUnit 5.
+- Mockito.
+- AssertJ.
+- Testcontainers.
 
 El proyecto implementa una arquitectura hexagonal ligera, organizada en:
+
 - domain
 - application
 - infrastructure
 - web
 
-El alcance actual es exclusivamente la Fase 1. No agregar funcionalidades
-que no estén contempladas en esta fase.
+El alcance actual corresponde exclusivamente a la Fase 1.
+No agregar funcionalidades fuera de esta fase sin autorización.
 
-## 2. Arquitectura
+# 2. Arquitectura
 
 - El dominio no debe depender de Spring ni de infraestructura.
-- Las reglas de negocio deben permanecer en el dominio o en la capa de
-  aplicación, según su responsabilidad.
+- Las reglas de negocio deben permanecer en el dominio o en aplicación, según su responsabilidad.
 - Los controladores deben encargarse de HTTP y delegar la lógica.
 - Los repositorios e integraciones externas pertenecen a infraestructura.
 - Evitar dependencias entre capas que rompan la arquitectura.
-- No introducir patrones o capas adicionales sin una necesidad justificada.
+- No introducir patrones o capas adicionales sin necesidad justificada.
+- Respetar las responsabilidades de cada paquete.
+- Analizar la estructura existente antes de proponer cambios.
 
-## 3. Reglas de negocio obligatorias
+# 3. Reglas de negocio obligatorias
 
 - Una orden debe contener al menos un producto.
 - La cantidad de cada producto debe ser mayor que cero.
@@ -33,77 +49,130 @@ que no estén contempladas en esta fase.
 - Los estados permitidos son CREATED, PAID, SHIPPED y CANCELLED.
 - SHIPPED y CANCELLED son estados terminales.
 - No permitir transiciones inválidas entre estados.
+- Los descuentos deben respetar las reglas definidas en el dominio.
+- El descuento no puede superar el subtotal.
+- Las operaciones monetarias deben mantener la consistencia de moneda.
 - No modificar estas reglas sin un requisito explícito.
 
-## 4. Base de datos
+Las reglas de negocio deben verificarse mediante pruebas automatizadas.
+
+# 4. Base de datos
 
 - PostgreSQL es la base de datos principal.
 - Utilizar Flyway para gestionar cambios del esquema.
-- No modificar el esquema mediante cambios manuales que deban ser
-  reproducibles en otros entornos.
-- Revisar integridad referencial, restricciones, índices y consultas.
+- No modificar el esquema mediante cambios manuales que no sean reproducibles en otros entornos.
+- Considerar integridad referencial, restricciones, índices y consultas.
 - Evitar pérdida de datos en migraciones.
 - No almacenar contraseñas, tokens ni secretos en el repositorio.
+- Revisar las migraciones existentes antes de proponer una nueva.
 
-## 5. Seguridad
+# 5. Seguridad
 
 - Validar las entradas recibidas por la API.
-- No exponer información interna, credenciales ni detalles sensibles
-  en respuestas o registros.
-- Revisar autorización y autenticación cuando se modifiquen endpoints.
-- No confiar en identificadores o datos enviados por el cliente sin
-  comprobar las reglas correspondientes.
+- No exponer información interna, credenciales ni detalles sensibles en respuestas o registros.
+- Revisar autorización y autenticación cuando corresponda.
+- No confiar en identificadores o datos enviados por el cliente sin comprobar las reglas correspondientes.
 - No debilitar controles de seguridad existentes.
+- No introducir secretos en el código ni en los archivos de configuración versionados.
 
-## 6. Pruebas y calidad
+# 6. Responsabilidades de revisión
 
-- Utilizar JUnit 5 y Mockito para pruebas unitarias.
-- Utilizar Testcontainers cuando corresponda probar integración con
-  PostgreSQL.
-- H2 puede utilizarse donde la configuración de pruebas lo permita.
-- Cubrir casos exitosos, errores, límites y reglas de negocio.
-- No eliminar ni debilitar pruebas para conseguir que la compilación pase.
-- Ejecutar las pruebas Maven correspondientes antes de dar por terminado
-  un cambio.
-- No afirmar que una prueba pasó si no se ejecutó.
+Estas son perspectivas de revisión, no agentes independientes.
 
-## 7. Responsabilidades de revisión
+## Backend
 
-### Backend
-Revisar lógica de negocio, diseño orientado a objetos, manejo de errores,
-validaciones, contratos REST y separación de responsabilidades.
+Revisar:
 
-### Database
-Revisar entidades, relaciones JPA, consultas, transacciones, rendimiento,
-integridad de datos y migraciones Flyway.
+- Lógica de negocio.
+- Diseño orientado a objetos.
+- Manejo de errores.
+- Validaciones.
+- Contratos REST.
+- Separación de responsabilidades.
+- Mantenibilidad.
 
-### Security
-Revisar autenticación, autorización, validación de entradas, exposición
-de datos, secretos y posibles vulnerabilidades.
+## Database
 
-### QA
-Revisar cobertura, calidad de pruebas, casos límite, regresiones y
-consistencia entre implementación y comportamiento esperado.
+Revisar:
 
-Estas son perspectivas de revisión complementarias; no se debe afirmar
-que existen cuatro agentes independientes si la herramienta no los ejecuta.
+- Entidades y relaciones JPA.
+- Consultas.
+- Transacciones.
+- Integridad de datos.
+- Migraciones Flyway.
+- Rendimiento de consultas cuando corresponda.
 
-## 8. Reglas para cualquier agente de IA
+## Security
 
-- Leer este archivo antes de proponer cambios.
-- Analizar el código existente antes de recomendar una solución.
+Revisar:
+
+- Autenticación.
+- Autorización.
+- Validación de entradas.
+- Exposición de datos.
+- Gestión de secretos.
+- Posibles vulnerabilidades.
+
+## QA
+
+Revisar:
+
+- Cobertura.
+- Calidad de pruebas.
+- Casos límite.
+- Regresiones.
+- Consistencia entre implementación y comportamiento esperado.
+
+# 7. Reglas generales para los agentes de IA
+
+- Leer este archivo antes de trabajar.
+- Analizar el código existente antes de proponer cambios.
 - No inventar clases, métodos, endpoints ni dependencias.
-- No cambiar archivos fuera del alcance solicitado.
-- No introducir dependencias nuevas sin justificar su necesidad.
-- No reescribir código que no esté relacionado con el problema.
-- Priorizar errores funcionales, seguridad, integridad de datos y
-  mantenibilidad sobre preferencias de estilo.
-- Evitar comentarios repetitivos, triviales o sin impacto práctico.
+- No introducir dependencias nuevas sin justificación y autorización.
+- No reescribir código que no esté relacionado con la tarea.
+- Priorizar funcionalidad, seguridad, integridad de datos y mantenibilidad.
 - Explicar el impacto y la evidencia de cada hallazgo.
 - Diferenciar errores confirmados de posibles riesgos.
-- Proponer soluciones compatibles con Java 21 y las versiones actuales
-  del proyecto.
+- Respetar Java 21 y las versiones actuales del proyecto.
+- Respetar las convenciones existentes.
+- No modificar reglas de negocio por iniciativa propia.
+- No realizar cambios fuera del alcance solicitado.
+- Si una decisión requiere modificar una regla o introducir una dependencia, explicar el motivo y esperar autorización.
+- No afirmar que una prueba pasó si no se ejecutó y verificó su resultado.
+
+# 8. Flujo de trabajo
+
+Antes de modificar código:
+
+1. Comprender la solicitud.
+2. Leer las instrucciones del proyecto.
+3. Revisar la estructura y el código relacionado.
+4. Identificar las clases y responsabilidades afectadas.
+5. Detectar posibles efectos secundarios.
+6. Proponer una solución coherente con la arquitectura.
+7. Realizar únicamente los cambios necesarios.
+8. Ejecutar las pruebas correspondientes.
+9. Revisar el resultado y explicar cualquier problema.
+
+# 9. Restricciones Git
+
+El usuario administra manualmente el flujo de trabajo Git.
+
+- No ejecutar git add.
+- No ejecutar git commit.
+- No ejecutar git push.
+- No ejecutar git reset.
+- No ejecutar git checkout.
+- No ejecutar git switch.
+- No ejecutar git merge.
+- No ejecutar git rebase.
+- No ejecutar git clean.
+- No modificar la historia Git.
+- No cambiar de rama.
 - No aprobar, fusionar ni cerrar Pull Requests automáticamente.
-- No ejecutar acciones destructivas ni modificar la historia Git.
-- Respetar el flujo de trabajo: rama propia, commits y Pull Request
-  hacia develop.
+
+El flujo del proyecto es:
+
+rama de funcionalidad → commits pequeños → Pull Request hacia develop.
+
+El usuario conserva el control de estas operaciones.
