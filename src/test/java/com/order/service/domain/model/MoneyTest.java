@@ -8,6 +8,8 @@ import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MoneyTest {
 
@@ -20,6 +22,29 @@ class MoneyTest {
 
         assertThat(money.amount()).isEqualByComparingTo("10.50");
         assertThat(money.currency()).isEqualTo(USD);
+    }
+
+    @Test
+    void shouldRejectNegativeAmountBeforeRounding() {
+        BigDecimal amount = new BigDecimal("-0.004");
+
+        assertThrows(
+                InvalidOrderException.class,
+                () -> new Money(amount, USD)
+        );
+    }
+
+    @Test
+    void shouldAllowZeroAmount() {
+        Money money = new Money(
+                BigDecimal.ZERO,
+                USD
+        );
+
+        assertEquals(
+                0,
+                money.amount().compareTo(BigDecimal.ZERO)
+        );
     }
 
     @Test

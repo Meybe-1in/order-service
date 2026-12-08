@@ -17,13 +17,13 @@ public record Money(BigDecimal amount, Currency currency) {
         Objects.requireNonNull(amount, "El monto no puede ser nulo");
         Objects.requireNonNull(currency, "La moneda no puede ser nula");
 
-        amount = amount.setScale(2, RoundingMode.HALF_UP);
-
         if (amount.compareTo(BigDecimal.ZERO) < 0){
             throw new InvalidOrderException(
                     "El monto no puede ser negativo"
             );
         }
+
+        amount = amount.setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
